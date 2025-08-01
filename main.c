@@ -22,8 +22,10 @@ static int comp_floats(float *a, float *b, void *ctx)
     return 0;
 }
 
-/* generate the sorting function */
-QSORT_GENERATE_QSORTMT(sort_floats, float, comp_floats, 701 * 2, 20000);
+/* generate the sorting function (multithreaded)*/
+QSORT_GENERATE_QSORTMT(sort_floats_mt, float, comp_floats, 701 * 2, 20000);
+/* generate the sorting function (singlethreaded)*/
+QSORT_GENERATE_QSORT(sort_floats, float, comp_floats, 701 * 2);
 /* prepare a search sorted function */
 QSORT_GENERATE_SEARCH(search_floats, float, float, comp_floats);
 
@@ -80,6 +82,7 @@ int main(void)
     /* create two identical data sets */
     float *arr1 = generate_random_array(n);
     float *arr2 = duplicate(arr1, sizeof(*arr1) * n);
+    float *arr3 = duplicate(arr1, sizeof(*arr1) * n);
 
     /* show how long it took to sort the array of random numbers */
     timeit("sorting_mylib", 1)
@@ -90,14 +93,22 @@ int main(void)
         sort_floats(arr1, 0, n - 1, 0);
 
 
+    /* show how long it took to sort the array of random numbers */
+    timeit("sorting_mt_mylib", 1)
+        sort_floats_mt(arr2, 0, n - 1, 0);
+    /* show how long it took to sort the array of random numbers that
+     * is already sorted */
+    timeit("sorting_mt_mylib_sorted", 1)
+        sort_floats_mt(arr2, 0, n - 1, 0);
+
 
     /* show how long it took to sort the array of random numbers */
     timeit("sorting_stdlib", 1)
-        qsort(arr2, n, sizeof(float), comp_floats_qsort);
+        qsort(arr3, n, sizeof(float), comp_floats_qsort);
     /* show how long it took to sort the array of random numbers that
      * is already sorted */
     timeit("sorting_stdlib_sorted", 1)
-        qsort(arr2, n, sizeof(float), comp_floats_qsort);
+        qsort(arr3, n, sizeof(float), comp_floats_qsort);
 
 
     return 0;
