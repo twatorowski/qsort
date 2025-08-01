@@ -1,0 +1,15 @@
+# ignore everything
+*
+
+# except directories
+!*/
+
+# and *.h and *.c in them
+!*.c
+!*.h
+
+# and the makefile
+!Makefile
+
+# and the git ignore
+!.gitignore
